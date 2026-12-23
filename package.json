@@ -20,9 +20,9 @@
     "verify": "bun run check && bun run typecheck && bun run test && bun run check:helm"
   },
   "dependencies": {
-    "axios-cookiejar-support": "7.0.0",
+    "axios-cookiejar-support": "7.0.1",
     "garmin-connect-2fa": "1.6.3",
-    "tough-cookie": "6.1.0",
+    "tough-cookie": "6.1.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
