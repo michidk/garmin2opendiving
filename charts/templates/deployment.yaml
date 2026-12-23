@@ -52,7 +52,7 @@ spec:
               add: [CHOWN]
           resources:
             requests: {cpu: 5m, memory: 8Mi}
-            limits: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 50m, memory: 32Mi, ephemeral-storage: 8Mi}
           volumeMounts:
             - name: data
               mountPath: /data
