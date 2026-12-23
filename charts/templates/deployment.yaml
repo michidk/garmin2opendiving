@@ -1,0 +1,158 @@
+{{- if and .Values.hodor.trustedProxyCidrs (not .Values.hodor.trustProxy) }}
+{{- fail "hodor.trustProxy must be true when hodor.trustedProxyCidrs is set" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "g2o.fullname" . }}
+  labels:
+    {{- include "g2o.labels" . | nindent 4 }}
+spec:
+  # One instance only: the state file lives on a ReadWriteOnce volume and two
+  # schedulers would upload the same dives twice.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "g2o.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "g2o.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          env:
+            - name: OPENDIVING_URL
+              value: {{ required "config.opendivingUrl is required" .Values.config.opendivingUrl | quote }}
+            - name: GARMIN_DOMAIN
+              value: {{ .Values.config.garminDomain | quote }}
+            - name: SYNC_INTERVAL_MINUTES
+              value: {{ .Values.config.syncIntervalMinutes | quote }}
+            {{- with .Values.config.syncSince }}
+            - name: SYNC_SINCE
+              value: {{ . | quote }}
+            {{- end }}
+            - name: DATA_DIR
+              value: /data
+          envFrom:
+            - secretRef:
+                name: {{ include "g2o.secretName" . }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: temporary
+              mountPath: /tmp
+        {{- if .Values.hodor.enabled }}
+        - name: hodor
+          {{- if .Values.hodor.image.digest }}
+          image: "{{ .Values.hodor.image.repository }}:{{ .Values.hodor.image.tag }}@{{ .Values.hodor.image.digest }}"
+          {{- else }}
+          image: "{{ .Values.hodor.image.repository }}:{{ required "hodor.image.tag or hodor.image.digest is required" .Values.hodor.image.tag }}"
+          {{- end }}
+          imagePullPolicy: {{ .Values.hodor.image.pullPolicy }}
+          ports:
+            - name: gate
+              containerPort: 8080
+          env:
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ default (printf "%s-hodor" (include "g2o.fullname" .)) .Values.hodor.existingSecret }}
+                  key: {{ .Values.hodor.existingSecretPasswordKey }}
+            - name: SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ default (printf "%s-hodor" (include "g2o.fullname" .)) .Values.hodor.existingSecret }}
+                  key: {{ .Values.hodor.existingSecretSecretKey }}
+            - name: UPSTREAM
+              value: http://localhost:3000
+            - name: TITLE
+              value: {{ .Values.hodor.title | quote }}
+            - name: SESSION_TTL
+              value: {{ .Values.hodor.sessionTtl | quote }}
+            - name: SECURE_COOKIE
+              value: {{ or .Values.hodor.secureCookie (not (empty .Values.ingress.tls)) | quote }}
+            - name: LOG_FORMAT
+              value: {{ .Values.hodor.logFormat | quote }}
+            {{- if .Values.hodor.trustProxy }}
+            - name: TRUST_PROXY
+              value: "true"
+            {{- end }}
+            {{- with .Values.hodor.trustedProxyCidrs }}
+            - name: TRUSTED_PROXY_CIDRS
+              value: {{ join "," . | quote }}
+            {{- end }}
+            {{- with .Values.hodor.bypassCidrs }}
+            - name: BYPASS_CIDRS
+              value: {{ join "," . | quote }}
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /_gate/health
+              port: gate
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /_gate/health
+              port: gate
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.hodor.resources | nindent 12 }}
+        {{- end }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "g2o.fullname" . }}-data
+        - name: temporary
+          emptyDir: {}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      OPENDIVING_URL: ${OPENDIVING_URL:?Set OPENDIVING_URL in .env}
+      OPENDIVING_API_KEY: ${OPENDIVING_API_KEY:?Set OPENDIVING_API_KEY in .env}
+      GARMIN_EMAIL: ${GARMIN_EMAIL:?Set GARMIN_EMAIL in .env}
+      GARMIN_PASSWORD: ${GARMIN_PASSWORD:?Set GARMIN_PASSWORD in .env}
+      GARMIN_DOMAIN: ${GARMIN_DOMAIN:-}
+      SYNC_INTERVAL_MINUTES: ${SYNC_INTERVAL_MINUTES:-}
+      SYNC_SINCE: ${SYNC_SINCE:-}
+    expose:
+      - "3000"
+    volumes:
+      - garmin2opendiving-data:/data
+
+  hodor:
+    image: ${HODOR_IMAGE:-ghcr.io/michidk/hodor:0.4.1@sha256:133a617076bea11ea1b7e41a93145bfd2867516f4b865e37fa3bf41638a65cf7}
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "${HODOR_PORT:-3000}:8080"
+    environment:
+      PASSWORD: ${HODOR_PASSWORD:?Set HODOR_PASSWORD in .env}
+      SECRET: ${HODOR_SECRET:?Set HODOR_SECRET in .env}
+      UPSTREAM: http://app:3000
+      TITLE: ${HODOR_TITLE:-Garmin to OpenDiving}
+      SESSION_TTL: ${HODOR_SESSION_TTL:-86400}
+      SECURE_COOKIE: ${HODOR_SECURE_COOKIE:-false}
+      LOG_FORMAT: ${HODOR_LOG_FORMAT:-compact}
+
+volumes:
+  garmin2opendiving-data:

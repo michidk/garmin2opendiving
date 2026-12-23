@@ -1,0 +1,102 @@
+image:
+  repository: ghcr.io/michidk/garmin2opendiving
+  pullPolicy: IfNotPresent
+  # Defaults to the chart appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Passed to the app as environment variables; see .env.example.
+config:
+  opendivingUrl: ""
+  garminDomain: garmin.com
+  syncIntervalMinutes: 30
+  # Skip Garmin dives that started before this date (YYYY-MM-DD).
+  syncSince: ""
+
+# Secret holding OPENDIVING_API_KEY, GARMIN_EMAIL and GARMIN_PASSWORD. When empty,
+# the chart creates one from `secrets`.
+existingSecret: ""
+secrets:
+  opendivingApiKey: ""
+  garminEmail: ""
+  garminPassword: ""
+
+# Holds the Garmin session and the list of uploaded activities.
+persistence:
+  size: 64Mi
+  storageClass: ""
+  accessMode: ReadWriteOnce
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: garmin2opendiving.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  limits:
+    cpu: 250m
+    memory: 192Mi
+  requests:
+    cpu: 10m
+    memory: 64Mi
+
+hodor:
+  enabled: true
+  existingSecret: ""
+  password: ""
+  secret: ""
+  existingSecretPasswordKey: "password"
+  existingSecretSecretKey: "secret"
+  image:
+    repository: ghcr.io/michidk/hodor
+    tag: "0.4.1"
+    digest: "sha256:133a617076bea11ea1b7e41a93145bfd2867516f4b865e37fa3bf41638a65cf7"
+    pullPolicy: IfNotPresent
+  title: "Garmin to OpenDiving"
+  sessionTtl: "86400"
+  secureCookie: false
+  logFormat: compact
+  # Set when Hodor sits behind another reverse proxy.
+  trustProxy: false
+  trustedProxyCidrs: []
+  # Client networks that skip the password prompt, such as a Tailscale tailnet.
+  bypassCidrs: []
+  resources:
+    limits:
+      cpu: 100m
+      memory: 64Mi
+    requests:
+      cpu: 10m
+      memory: 32Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

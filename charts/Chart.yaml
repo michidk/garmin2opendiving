@@ -1,0 +1,13 @@
+apiVersion: v2
+name: garmin2opendiving
+description: Syncs new dives from Garmin Connect into OpenDiving on a schedule
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/michidk/garmin2opendiving
+sources:
+  - https://github.com/michidk/garmin2opendiving
+keywords:
+  - diving
+  - garmin
+  - opendiving

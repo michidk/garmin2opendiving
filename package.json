@@ -1,0 +1,36 @@
+{
+  "name": "garmin2opendiving",
+  "version": "0.1.0",
+  "description": "Syncs new dives from Garmin Connect into OpenDiving every 30 minutes",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": "1.4.5"
+  },
+  "scripts": {
+    "start": "bun src/index.ts",
+    "dev": "bun --watch src/index.ts",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "check:helm": "bash scripts/verify-helm.sh",
+    "verify": "bun run check && bun run typecheck && bun run test && bun run check:helm"
+  },
+  "dependencies": {
+    "axios-cookiejar-support": "7.0.0",
+    "garmin-connect-2fa": "1.6.3",
+    "tough-cookie": "6.1.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  },
+  "patchedDependencies": {
+    "garmin-connect-2fa@1.6.3": "patches/garmin-connect-2fa@1.6.3.patch"
+  }
+}

@@ -1,0 +1,47 @@
+name: Checks and Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
+      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify application and chart
+        run: bun run verify
+
+      - name: Validate Docker Compose deployment
+        run: docker compose --env-file .env.example config --quiet
+
+  image:
+    needs: checks
+    uses: michidk/workflows/.github/workflows/container-image.yml@ec4460a741af372cd183e6385c9b46050e956229 # main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      timeout-minutes: 15

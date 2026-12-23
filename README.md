@@ -1,0 +1,69 @@
+# garmin2opendiving
+
+Brings new dives from Garmin Connect into [OpenDiving](https://github.com/opendiving/opendiving)
+on a schedule, so a dive on a Descent watch shows up in your log without a manual import.
+
+Every 30 minutes it lists your dive activities on Garmin Connect, downloads the original FIT
+file of each one it has not sent yet, and imports them through OpenDiving's
+`POST /api/v1/imports?apply=true`. A small status page behind
+[Hodor](https://github.com/michidk/hodor) shows whether Garmin is connected, recent runs and
+what OpenDiving made of each upload, and has a **Sync now** button.
+
+- **Safe to repeat.** OpenDiving identifies a dive by its FIT bytes, so a file it already has
+  is reported `unchanged` instead of duplicated, and each upload carries an `Idempotency-Key`.
+  The first run backfills every Garmin dive; set `SYNC_SINCE` to skip older ones.
+- **Within OpenDiving's limits.** Dives go up in batches of 20 per request. If OpenDiving
+  refuses a batch (rate limit, storage limit), the run records the error and the next run picks
+  the same dives up again.
+- **Garmin MFA.** When Garmin asks for a code, the status page shows a field for it. The
+  resulting session is stored in the data volume and refreshed automatically, so the code is
+  needed only once. If Garmin later rejects the session, the bridge signs in again.
+- Dives logged by hand in the Garmin Dive app have no FIT file and are not synced.
+
+## Configuration
+
+All configuration is environment variables; [`.env.example`](.env.example) lists them.
+
+| Variable | Default | |
+| --- | --- | --- |
+| `OPENDIVING_URL` | — | Instance origin, e.g. `https://opendiving.example.com` |
+| `OPENDIVING_API_KEY` | — | Created under OpenDiving → Settings → API keys, with `import:write` and `files:write` |
+| `GARMIN_EMAIL`, `GARMIN_PASSWORD` | — | Garmin Connect account |
+| `GARMIN_DOMAIN` | `garmin.com` | `garmin.cn` for Garmin China accounts |
+| `SYNC_INTERVAL_MINUTES` | `30` | |
+| `SYNC_SINCE` | — | `YYYY-MM-DD`; dives that started earlier are skipped |
+| `DATA_DIR` | `./data` (`/data` in the image) | Holds `state.json`: the Garmin session and the IDs already sent |
+| `PORT` | `3000` | |
+
+## Docker Compose
+
+```bash
+cp .env.example .env   # fill in the values
+docker compose up -d
+```
+
+The status page is on `http://localhost:3000`, behind Hodor's password (`HODOR_PASSWORD`).
+
+## Kubernetes
+
+The Helm chart in [`charts/`](charts) runs one replica with a small PVC for the state file and
+Hodor as a sidecar.
+
+```bash
+helm install garmin2opendiving charts \
+  --set config.opendivingUrl=https://opendiving.example.com \
+  --set existingSecret=garmin2opendiving \
+  --set hodor.password=change-me
+```
+
+`existingSecret` holds `OPENDIVING_API_KEY`, `GARMIN_EMAIL` and `GARMIN_PASSWORD`; without it,
+set `secrets.*` and the chart creates the Secret. See [`charts/values.yaml`](charts/values.yaml)
+for the ingress and Hodor options.
+
+## Development
+
+```bash
+bun install
+bun run dev      # needs the variables above, e.g. in .env
+bun run verify   # Biome, TypeScript, tests, Helm lint
+```
