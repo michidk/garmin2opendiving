@@ -1,0 +1,51 @@
+name: Bug report
+description: A dive did not sync, synced wrongly, or the bridge fails.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do **not** report security vulnerabilities here; use a
+        [private GitHub security advisory](../security/advisories/new) instead.
+        Never paste your Garmin password, OpenDiving API key or `state.json`.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: run
+    attributes:
+      label: Status page
+      description: The affected run's row from the status page (found, uploaded, outcomes, refusals, error).
+  - type: input
+    id: version
+    attributes:
+      label: Image tag or commit
+      placeholder: 0.1.0, sha-aa5aeba or aa5aeba
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment
+      options:
+        - Docker Compose
+        - Helm chart
+        - Local development (bun run dev)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Dive computer and dive mode
+      placeholder: Descent Mk3i, multi-gas
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Container output. Remove e-mail addresses, tokens and activity names you cannot share.
+      render: shell
