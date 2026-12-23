@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "tool": "readme-skill/0.1.0",
+  "inputHash": "3c9e77be790ad44d0456e6a48d0d8f218cac1d19f70c8f178863c0d3e256bc03",
+  "outputHash": "59ea2e597cbfbad78172788031eadb201b04a674cc8e2d3be4d53b9830d6bddd",
+  "specification": {
+    "operation": "media",
+    "format": ".webp",
+    "width": 1600,
+    "quality": 82,
+    "play": false,
+    "crop": [
+      0,
+      0,
+      3840,
+      2900
+    ],
+    "variant": "local",
+    "sharp": "0.35.5"
+  },
+  "source": "status.png"
+}

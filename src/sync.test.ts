@@ -98,6 +98,28 @@ describe('sync', () => {
     expect(state.runs).toHaveLength(2)
   })
 
+  test('an activity without an original file is skipped, not retried forever', async () => {
+    const store = createStore(await mkdtemp(join(tmpdir(), 'g2o-')))
+    const garmin = fakeGarmin(dives)
+    garmin.downloadOriginal = async (_client, id) => {
+      if (id === '10') throw new Error('ERROR: (404), Not Found, {}')
+      return new TextEncoder().encode(id)
+    }
+    const uploads: string[][] = []
+    const upload: typeof uploadDives = async (_config, files) => {
+      uploads.push(files.map((file) => file.name))
+      return { outcomes: { new: files.length }, refused: [] }
+    }
+    const sync = createSync(config, store, garmin, upload)
+
+    const run = await sync.run('schedule')
+    expect(run.error).toBeUndefined()
+    expect(run).toMatchObject({ found: 2, uploaded: 1 })
+    expect(run.refused).toHaveLength(1)
+    expect(uploads).toEqual([['11.zip']])
+    expect(await sync.run('schedule')).toMatchObject({ found: 0 })
+  })
+
   test('a failed upload is recorded and retried on the next run', async () => {
     const store = createStore(await mkdtemp(join(tmpdir(), 'g2o-')))
     let fail = true

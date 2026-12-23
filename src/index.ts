@@ -21,6 +21,16 @@ async function scheduledRun() {
   setTimeout(scheduledRun, intervalMs)
 }
 
+// Hodor's session cookie rides along on any form post, so refuse posts from other sites.
+const crossSite = (request: Request) => {
+  const site = request.headers.get('Sec-Fetch-Site')
+  return site !== null && site !== 'same-origin' && site !== 'none'
+}
+const forbidden = () => new Response('Cross-site request refused', { status: 403 })
+
+const runManually = () =>
+  void sync.run('manual').catch((error) => console.error('Manual sync crashed', error))
+
 const redirect = (message: string) =>
   new Response(null, {
     status: 303,
@@ -48,14 +58,16 @@ Bun.serve({
       },
     },
     '/sync': {
-      POST: () => {
+      POST: (request) => {
+        if (crossSite(request)) return forbidden()
         if (sync.isRunning()) return redirect('A sync is already running.')
-        void sync.run('manual')
+        runManually()
         return redirect('Sync started.')
       },
     },
     '/mfa': {
       POST: async (request) => {
+        if (crossSite(request)) return forbidden()
         const code = String((await request.formData()).get('code') ?? '').trim()
         if (!code || code.length > 32) return redirect('Enter the code Garmin sent you.')
         try {
@@ -63,7 +75,7 @@ Bun.serve({
         } catch (error) {
           return redirect(error instanceof Error ? error.message : String(error))
         }
-        void sync.run('manual')
+        runManually()
         return redirect('Signed in to Garmin. Sync started.')
       },
     },

@@ -6,7 +6,9 @@
     "useIgnoreFile": true,
     "defaultBranch": "main"
   },
-  "files": { "includes": ["**", "!charts/templates", "!**/*.md", "!.github"] },
+  "files": {
+    "includes": ["**", "!charts/templates", "!**/*.md", "!.github", "!docs/images"]
+  },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",

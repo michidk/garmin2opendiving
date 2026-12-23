@@ -58,13 +58,27 @@ export function createSync(
       run.found = dives.length
       for (const batch of batches(dives, BATCH_SIZE)) {
         const files: UploadFile[] = []
+        const ids: string[] = []
         for (const dive of batch) {
-          files.push({
-            name: `${dive.id}.zip`,
-            bytes: await garmin.downloadOriginal(client, dive.id),
-          })
+          try {
+            files.push({
+              name: `${dive.id}.zip`,
+              bytes: await garmin.downloadOriginal(client, dive.id),
+            })
+            ids.push(dive.id)
+          } catch (error) {
+            // Activities entered by hand have no original file; skip them for good instead
+            // of failing every run on the same 404.
+            if (!(error instanceof Error && error.message.includes('ERROR: (404)')))
+              throw error
+            state.synced[dive.id] = new Date().toISOString()
+            run.refused.push(`${dive.id}: Garmin has no original file for this activity`)
+          }
         }
-        const ids = batch.map((dive) => dive.id)
+        if (ids.length === 0) {
+          await store.save(state)
+          continue
+        }
         const result = await upload(config, files, idempotencyKey(ids))
         const now = new Date().toISOString()
         for (const id of ids) state.synced[id] = now
