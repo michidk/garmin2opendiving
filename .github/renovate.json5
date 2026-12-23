@@ -1,0 +1,11 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['github>michidk/workflows//templates/presets/renovate'],
+  packageRules: [
+    {
+      description: 'garmin-connect-2fa carries a patch in patches/ that has to be rebased by hand',
+      matchPackageNames: ['garmin-connect-2fa'],
+      enabled: false,
+    },
+  ],
+}

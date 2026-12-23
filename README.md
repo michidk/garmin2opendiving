@@ -60,6 +60,18 @@ helm install garmin2opendiving charts \
 set `secrets.*` and the chart creates the Secret. See [`charts/values.yaml`](charts/values.yaml)
 for the ingress and Hodor options.
 
+## Images and releases
+
+CI (`.github/workflows/ci.yml`) runs the checks, builds the image and smoke-tests it read-only
+as a non-root user, then publishes a multi-arch (amd64, arm64) image to
+`ghcr.io/michidk/garmin2opendiving`. Every push to `main` publishes `latest` and
+`sha-<short SHA>`; pull requests build without pushing.
+
+To release, run the **Release** workflow on `main`. It tags the tested commit `vX.Y.Z` from the
+Conventional Commits since the last tag and publishes release notes; the tag build publishes
+`X.Y.Z` and `X.Y`. The chart defaults the image tag to its `appVersion`, so set `image.tag`
+(or a digest pin) when deploying a newer release.
+
 ## Development
 
 ```bash
