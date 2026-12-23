@@ -82,11 +82,8 @@ spec:
               mountPath: /tmp
         {{- if .Values.hodor.enabled }}
         - name: hodor
-          {{- if .Values.hodor.image.digest }}
-          image: "{{ .Values.hodor.image.repository }}:{{ .Values.hodor.image.tag }}@{{ .Values.hodor.image.digest }}"
-          {{- else }}
-          image: "{{ .Values.hodor.image.repository }}:{{ required "hodor.image.tag or hodor.image.digest is required" .Values.hodor.image.tag }}"
-          {{- end }}
+          # tag may carry a digest ("0.4.1@sha256:..."), the form Renovate pins.
+          image: "{{ .Values.hodor.image.repository }}:{{ required "hodor.image.tag is required" .Values.hodor.image.tag }}"
           imagePullPolicy: {{ .Values.hodor.image.pullPolicy }}
           ports:
             - name: gate
