@@ -29,6 +29,9 @@ persistence:
   size: 64Mi
   storageClass: ""
   accessMode: ReadWriteOnce
+  # Chowns /data to uid 1000 before start, for volumes that ignore fsGroup (hostPath).
+  # The init container runs as root with only the CHOWN capability.
+  fixOwnership: false
 
 podAnnotations: {}
 podLabels: {}
