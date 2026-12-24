@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "purpose": "GitHub social preview (Settings → General → Social preview), 1280×640",
+  "inputs": {
+    "screenshot": "docs/images/status-page.webp",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 1600,
+      "height": 540
+    },
+    "resizedTo": [
+      960,
+      324
+    ]
+  },
+  "fonts": [
+    "DejaVu Sans"
+  ],
+  "rasterizer": "sharp 0.35.5 (librsvg 2.63.2)",
+  "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1280\" height=\"640\" viewBox=\"0 0 1280 640\">\n  <defs>\n    <linearGradient id=\"sea\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#0b4f6c\"/><stop offset=\"1\" stop-color=\"#05263b\"/>\n    </linearGradient>\n    <clipPath id=\"card\"><rect x=\"160\" y=\"292\" width=\"960\" height=\"324\" rx=\"18\"/></clipPath>\n    <filter id=\"shadow\" x=\"-10%\" y=\"-10%\" width=\"120%\" height=\"130%\"><feDropShadow dx=\"0\" dy=\"12\" stdDeviation=\"18\" flood-color=\"#000\" flood-opacity=\"0.35\"/></filter>\n  </defs>\n  <rect width=\"1280\" height=\"640\" fill=\"url(#sea)\"/>\n  <text x=\"640\" y=\"158\" text-anchor=\"middle\" font-family=\"'DejaVu Sans'\" font-weight=\"700\" font-size=\"96\" fill=\"#ffffff\">garmin2opendiving</text>\n  <text x=\"640\" y=\"226\" text-anchor=\"middle\" font-family=\"'DejaVu Sans'\" font-size=\"38\" fill=\"#b9dcec\">Garmin Connect dives, synced into OpenDiving</text>\n  <rect x=\"160\" y=\"292\" width=\"960\" height=\"324\" rx=\"18\" fill=\"#f6f8fa\" filter=\"url(#shadow)\"/>\n  <image href=\"SCREENSHOT\" x=\"160\" y=\"292\" width=\"960\" height=\"324\" clip-path=\"url(#card)\"/>\n</svg>",
+  "note": "SCREENSHOT is the cropped, resized screenshot inlined as a PNG data URI."
+}
