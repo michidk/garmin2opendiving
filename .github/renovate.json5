@@ -7,5 +7,10 @@
       matchPackageNames: ['garmin-connect-2fa'],
       enabled: false,
     },
+    {
+      description: 'The preset holds TypeScript below 6.1 for typescript-eslint, which this project does not use',
+      matchPackageNames: ['typescript'],
+      allowedVersions: '>=7.0.0',
+    },
   ],
 }
