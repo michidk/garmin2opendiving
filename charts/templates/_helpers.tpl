@@ -30,3 +30,13 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- define "g2o.secretName" -}}
 {{- default (include "g2o.fullname" .) .Values.existingSecret }}
 {{- end }}
+
+{{/* A tag may be a digest alone ("@sha256:..."), which joins the repository without a colon. */}}
+{{- define "g2o.image" -}}
+{{- $tag := .Values.image.tag | default .Chart.AppVersion -}}
+{{- if hasPrefix "@" $tag -}}
+{{ .Values.image.repository }}{{ $tag }}
+{{- else -}}
+{{ .Values.image.repository }}:{{ $tag }}
+{{- end -}}
+{{- end -}}

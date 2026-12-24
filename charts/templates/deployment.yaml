@@ -39,7 +39,7 @@ spec:
       {{- if .Values.persistence.fixOwnership }}
       initContainers:
         - name: data-owner
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: {{ include "g2o.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["chown", "1000:1000", "/data"]
           securityContext:
@@ -59,7 +59,7 @@ spec:
       {{- end }}
       containers:
         - name: app
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: {{ include "g2o.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
