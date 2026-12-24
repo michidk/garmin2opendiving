@@ -67,8 +67,8 @@ export function createSync(
             })
             ids.push(dive.id)
           } catch (error) {
-            // Activities entered by hand have no original file; skip them for good instead
-            // of failing every run on the same 404.
+            // An activity without an original file answers 404; skip it for good instead of
+            // failing every run on it.
             if (!(error instanceof Error && error.message.includes('ERROR: (404)')))
               throw error
             state.synced[dive.id] = new Date().toISOString()
