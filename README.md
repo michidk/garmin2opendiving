@@ -1,9 +1,7 @@
 <h1 align="center">garmin2opendiving</h1>
 
 <p align="center">
-  Copies your dives from Garmin Connect into <a href="https://github.com/opendiving/opendiving">OpenDiving</a>
-  on a schedule, so a dive logged on a Garmin watch or dive computer appears in your
-  OpenDiving log without a manual import.
+  Automatically syncs your dives from Garmin Connect into <a href="https://github.com/opendiving/opendiving">OpenDiving</a>.
 </p>
 
 <p align="center">
