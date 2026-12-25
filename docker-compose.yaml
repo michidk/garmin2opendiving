@@ -16,7 +16,7 @@ services:
       - garmin2opendiving-data:/data
 
   hodor:
-    image: ${HODOR_IMAGE:-ghcr.io/michidk/hodor:0.4.1@sha256:133a617076bea11ea1b7e41a93145bfd2867516f4b865e37fa3bf41638a65cf7}
+    image: ${HODOR_IMAGE:-ghcr.io/michidk/hodor:0.4.3@sha256:f630162a43b6835fb1d2b6ed6776fcca285cdb1d2c2145ccca5877a5a7ad2df7}
     restart: unless-stopped
     depends_on:
       - app
