@@ -80,7 +80,7 @@ hodor:
   existingSecretSecretKey: "secret"
   image:
     repository: ghcr.io/michidk/hodor
-    tag: "0.4.1@sha256:133a617076bea11ea1b7e41a93145bfd2867516f4b865e37fa3bf41638a65cf7"
+    tag: "0.4.3@sha256:f630162a43b6835fb1d2b6ed6776fcca285cdb1d2c2145ccca5877a5a7ad2df7"
     pullPolicy: IfNotPresent
   title: "Garmin to OpenDiving"
   sessionTtl: "86400"
