@@ -67,7 +67,7 @@ jobs:
   # Pull requests build without pushing.
   image:
     needs: container-smoke
-    uses: michidk/workflows/.github/workflows/container-image.yml@6612f59c3b33876a5f3aa6c9f2544406bd262a3c # main
+    uses: michidk/workflows/.github/workflows/container-image.yml@fa677dfda70c01d15739b3a4fe840e9d58775994 # main
     permissions:
       contents: read
       packages: write
