@@ -2,7 +2,7 @@ image:
   repository: ghcr.io/michidk/garmin2opendiving
   pullPolicy: IfNotPresent
   # A version, a version@digest or a digest alone; empty means the chart appVersion.
-  tag: "@sha256:3d4fbe7e6957d7f9d24b853146c981dd239cc7083cd5dc6c86f889d1423bd165"
+  tag: "@sha256:77cf6f7d18f78c489552e79bd1a9f096176c79cfbdba987622291949c79150ed"
 
 imagePullSecrets: []
 nameOverride: ""
